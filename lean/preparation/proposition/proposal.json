@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\Sigma$ be a finite alphabet with at least two letters.",
+      "id": "finite-alphabet",
+      "lean_fragment": "  ∀ (Alphabet : Type) (_ : Fintype Alphabet), 2 ≤ Fintype.card Alphabet →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An $\\varepsilon$-free nondeterministic finite automaton with a single initial state exactly accepts $w\\in\\Sigma^*$ if it accepts $w$ and rejects every other word of length $|w|$. It may have several accepting paths for $w$.",
+      "id": "exact-acceptance",
+      "lean_fragment": "def ChenCircuitTarget.exactlyAccepts {Alphabet : Type} {k : ℕ} (M : NFA Alphabet (Fin k)) (w : List Alphabet) : Prop :=\n  w ∈ M.accepts ∧ ∀ y : List Alphabet, y.length = w.length → y ∈ M.accepts → y = w\n\ndef ChenCircuitTarget.realizesStateCount {Alphabet : Type} (w : List Alphabet) (k : ℕ) : Prop :=\n  ∃ M : NFA Alphabet (Fin k), ∃ initial : Fin k,\n    M.start = {initial} ∧ ChenCircuitTarget.exactlyAccepts M w",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $A_{Ne}(w)$ for the minimum number of states of such an automaton.",
+      "id": "state-minimum",
+      "lean_fragment": "def ChenCircuitTarget.realizesStateCount {Alphabet : Type} (w : List Alphabet) (k : ℕ) : Prop :=\n  ∃ M : NFA Alphabet (Fin k), ∃ initial : Fin k,\n    M.start = {initial} ∧ ChenCircuitTarget.exactlyAccepts M w\n\nnoncomputable def ChenCircuitTarget.A_Ne {Alphabet : Type} (w : List Alphabet) : ℕ∞ :=\n  sInf {v : ℕ∞ | ∃ k : ℕ, v = (k : ℕ∞) ∧ ChenCircuitTarget.realizesStateCount w k}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a rational $q$ with $0<q<\\tfrac12$, let\n$$L_q=\\{w\\in\\Sigma^*: A_{Ne}(w)<q|w|\\}.$$",
+      "id": "strict-threshold",
+      "lean_fragment": "def ChenCircuitTarget.Lq {Alphabet : Type} (q : ℚ) : Set (List Alphabet) :=\n  {w | ∃ k : ℕ, ChenCircuitTarget.A_Ne w = (k : ℕ∞) ∧ (k : ℚ) < q * (w.length : ℚ)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- **Boolean circuits.** For each fixed width $t$ and injection $e\\colon\\Sigma\\hookrightarrow\\{0,1\\}^t$, use the $t$ bits of $e(a)$ as the block for a letter $a$. The gates are AND and XOR, with positive and negative input literals and Boolean constants.",
+      "id": "boolean-encoding",
+      "lean_fragment": "def ChenCircuitTarget.booleanRecognizable {Alphabet : Type} (t : ℕ) (e : Alphabet → Fin t → Bool)\n    (L : Set (List Alphabet)) : Prop :=\n  ∃ h b : ℕ, ∀ n : ℕ, ∃ C : ChenCircuitTarget.Circuit (ZMod 2) (Fin n × Fin t),\n    ChenCircuitTarget.bounded C h b ∧ ∀ x : Fin n → Alphabet,\n      (List.ofFn x ∈ L ↔\n        ChenCircuitTarget.evaluate C (fun i => if e (x i.1) i.2 then 1 else 0) ≠ 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- **Prime-field circuits.** For each prime $p$ and injection $e\\colon\\Sigma\\hookrightarrow\\mathbb{F}_p$, use one field coordinate per letter. The gates are multiplication and addition in $\\mathbb{F}_p$, with literals $X_i$ and $1-X_i$ and field constants. A nonzero output means acceptance.",
+      "id": "prime-field-encoding",
+      "lean_fragment": "def ChenCircuitTarget.arithmeticRecognizable {Alphabet : Type} (p : ℕ) (e : Alphabet → ZMod p)\n    (L : Set (List Alphabet)) : Prop :=\n  ∃ h b : ℕ, ∀ n : ℕ, ∃ C : ChenCircuitTarget.Circuit (ZMod p) (Fin n),\n    ChenCircuitTarget.bounded C h b ∧ ∀ x : Fin n → Alphabet,\n      (List.ofFn x ∈ L ↔ ChenCircuitTarget.evaluate C (fun i => e (x i)) ≠ 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A recognizing family has a finite circuit for each word length, with depth and AND or multiplication fan-in bounded independently of length. XOR and addition fan-in and circuit size have no uniform bound. Each circuit must give the correct membership decision on every encoded word of its length.",
+      "id": "circuit-families",
+      "lean_fragment": "structure ChenCircuitTarget.Circuit (R : Type) (I : Type) where\n  nodes : ℕ\n  gate : Fin nodes → ((I × Bool) ⊕ (R ⊕ (List (Fin nodes) ⊕ List (Fin nodes))))\n  output : Fin nodes\n  level : Fin nodes → ℕ\n\ndef ChenCircuitTarget.bounded {R I : Type} (C : ChenCircuitTarget.Circuit R I) (h b : ℕ) : Prop :=\n  ∀ v : Fin C.nodes, C.level v ≤ h ∧\n    match C.gate v with\n    | .inl _ => True\n    | .inr (.inl _) => True\n    | .inr (.inr (.inl inputs)) => ∀ u ∈ inputs, C.level u < C.level v\n    | .inr (.inr (.inr inputs)) =>\n        inputs.length ≤ b ∧ ∀ u ∈ inputs, C.level u < C.level v\n\ndef ChenCircuitTarget.evalRounds {R I : Type} [CommRing R] (C : ChenCircuitTarget.Circuit R I) (x : I → R) :\n    ℕ → Fin C.nodes → R\n  | 0 => fun _ => 0\n  | t + 1 => fun v =>\n      match C.gate v with\n      | .inl (i, negative) => if negative then 1 - x i else x i\n      | .inr (.inl a) => a\n      | .inr (.inr (.inl inputs)) => (inputs.map (ChenCircuitTarget.evalRounds C x t)).sum\n      | .inr (.inr (.inr inputs)) => (inputs.map (ChenCircuitTarget.evalRounds C x t)).prod\n\ndef ChenCircuitTarget.evaluate {R I : Type} [CommRing R] (C : ChenCircuitTarget.Circuit R I) (x : I → R) : R :=\n  ChenCircuitTarget.evalRounds C x (C.nodes + 1) C.output\n\ndef ChenCircuitTarget.arithmeticRecognizable {Alphabet : Type} (p : ℕ) (e : Alphabet → ZMod p)\n    (L : Set (List Alphabet)) : Prop :=\n  ∃ h b : ℕ, ∀ n : ℕ, ∃ C : ChenCircuitTarget.Circuit (ZMod p) (Fin n),\n    ChenCircuitTarget.bounded C h b ∧ ∀ x : Fin n → Alphabet,\n      (List.ofFn x ∈ L ↔ ChenCircuitTarget.evaluate C (fun i => e (x i)) ≠ 0)\n\ndef ChenCircuitTarget.booleanRecognizable {Alphabet : Type} (t : ℕ) (e : Alphabet → Fin t → Bool)\n    (L : Set (List Alphabet)) : Prop :=\n  ∃ h b : ℕ, ∀ n : ℕ, ∃ C : ChenCircuitTarget.Circuit (ZMod 2) (Fin n × Fin t),\n    ChenCircuitTarget.bounded C h b ∧ ∀ x : Fin n → Alphabet,\n      (List.ofFn x ∈ L ↔\n        ChenCircuitTarget.evaluate C (fun i => if e (x i.1) i.2 then 1 else 0) ≠ 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Word length counts letters of $\\Sigma$ and includes length zero. Each injection is fixed across all lengths. Correctness is required on valid encodings, and the circuit family has no uniformity requirement.",
+      "id": "word-length-and-valid-inputs",
+      "lean_fragment": "def ChenCircuitTarget.arithmeticRecognizable {Alphabet : Type} (p : ℕ) (e : Alphabet → ZMod p)\n    (L : Set (List Alphabet)) : Prop :=\n  ∃ h b : ℕ, ∀ n : ℕ, ∃ C : ChenCircuitTarget.Circuit (ZMod p) (Fin n),\n    ChenCircuitTarget.bounded C h b ∧ ∀ x : Fin n → Alphabet,\n      (List.ofFn x ∈ L ↔ ChenCircuitTarget.evaluate C (fun i => e (x i)) ≠ 0)\n\ndef ChenCircuitTarget.booleanRecognizable {Alphabet : Type} (t : ℕ) (e : Alphabet → Fin t → Bool)\n    (L : Set (List Alphabet)) : Prop :=\n  ∃ h b : ℕ, ∀ n : ℕ, ∃ C : ChenCircuitTarget.Circuit (ZMod 2) (Fin n × Fin t),\n    ChenCircuitTarget.bounded C h b ∧ ∀ x : Fin n → Alphabet,\n      (List.ofFn x ∈ L ↔\n        ChenCircuitTarget.evaluate C (fun i => if e (x i.1) i.2 then 1 else 0) ≠ 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The Lean target also asserts that the state minimum is finite and attained for every word.",
+      "id": "attainment",
+      "lean_fragment": "def ChenCircuitTarget.complexityTotal (Alphabet : Type) : Prop :=\n  ∀ w : List Alphabet, ∃ k : ℕ, ChenCircuitTarget.realizesStateCount w k ∧ ChenCircuitTarget.A_Ne w = (k : ℕ∞)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (Alphabet : Type) (_ : Fintype Alphabet), 2 ≤ Fintype.card Alphabet →\n    ChenCircuitTarget.complexityTotal Alphabet ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Question 5.1 asks whether both lower bounds of Theorem 4.9 extend to arbitrary finite alphabets using the circuit definition in Definition 4.4. With the two encoding conventions below, the proposition to decide is that neither $L_q$ nor $\\Sigma^*\\setminus L_q$ is recognized in either model, for every such $\\Sigma$, every such $q$ and every indicated injection.",
+      "id": "four-nonrecognition-conclusions",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (Alphabet : Type) (_ : Fintype Alphabet), 2 ≤ Fintype.card Alphabet →\n    ChenCircuitTarget.complexityTotal Alphabet ∧\n    ∀ q : ℚ, 0 < q → q < (1 : ℚ) / 2 →\n      (∀ (p : ℕ), p.Prime → ∀ e : Alphabet → ZMod p, Function.Injective e →\n        ¬ ChenCircuitTarget.arithmeticRecognizable p e (ChenCircuitTarget.Lq (Alphabet := Alphabet) q) ∧\n        ¬ ChenCircuitTarget.arithmeticRecognizable p e ((ChenCircuitTarget.Lq (Alphabet := Alphabet) q)ᶜ)) ∧\n      (∀ (t : ℕ) (e : Alphabet → Fin t → Bool), Function.Injective e →\n        ¬ ChenCircuitTarget.booleanRecognizable t e (ChenCircuitTarget.Lq (Alphabet := Alphabet) q) ∧\n        ¬ ChenCircuitTarget.booleanRecognizable t e ((ChenCircuitTarget.Lq (Alphabet := Alphabet) q)ᶜ))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-9d2fdbb6b9ae64d0dffa20c5f521ea725c2c3784",
+  "reading": {
+    "en": {
+      "contribution": "The target spells out Question 5.1 for fixed injective Boolean blocks and prime-field embeddings. It asserts both lower bounds in each model and finite attainment of the exact NFA state minimum.",
+      "credit": "Chen, Kjos-Hanssen, Koswara, Richter and Stephan posed Question 5.1 on page 19 of arXiv:2510.07696v1. Their Theorem 4.9, stated on page 17 and restated before the proof on page 18, treats prime alphabet size. Their Theorem 4.11 on page 19 uses additional output conditions. TrureTuring’s LowAutomaticComplexityCircuitLowerBound.result is the separately credited formal result for this target.",
+      "motivation": "The circuit lower bounds ask how well constant-depth, semi-unbounded circuits can recognize words with small exact nondeterministic automatic complexity over any finite alphabet.",
+      "statement": "Let $\\Sigma$ be a finite alphabet with at least two letters. An $\\varepsilon$-free nondeterministic finite automaton with a single initial state exactly accepts $w\\in\\Sigma^*$ if it accepts $w$ and rejects every other word of length $|w|$. It may have several accepting paths for $w$. Write $A_{Ne}(w)$ for the minimum number of states of such an automaton. For a rational $q$ with $0<q<\\tfrac12$, let\n$$L_q=\\{w\\in\\Sigma^*: A_{Ne}(w)<q|w|\\}.$$\n\nQuestion 5.1 asks whether both lower bounds of Theorem 4.9 extend to arbitrary finite alphabets using the circuit definition in Definition 4.4. With the two encoding conventions below, the proposition to decide is that neither $L_q$ nor $\\Sigma^*\\setminus L_q$ is recognized in either model, for every such $\\Sigma$, every such $q$ and every indicated injection.\n\n- **Boolean circuits.** For each fixed width $t$ and injection $e\\colon\\Sigma\\hookrightarrow\\{0,1\\}^t$, use the $t$ bits of $e(a)$ as the block for a letter $a$. The gates are AND and XOR, with positive and negative input literals and Boolean constants.\n- **Prime-field circuits.** For each prime $p$ and injection $e\\colon\\Sigma\\hookrightarrow\\mathbb{F}_p$, use one field coordinate per letter. The gates are multiplication and addition in $\\mathbb{F}_p$, with literals $X_i$ and $1-X_i$ and field constants. A nonzero output means acceptance.\n\nA recognizing family has a finite circuit for each word length, with depth and AND or multiplication fan-in bounded independently of length. XOR and addition fan-in and circuit size have no uniform bound. Each circuit must give the correct membership decision on every encoded word of its length. The Lean target also asserts that the state minimum is finite and attained for every word.",
+      "title": "Circuit lower bounds for low automatic complexity over arbitrary alphabets (Chen et al., Question 5.1)"
+    },
+    "zh": {
+      "contribution": "目标以固定单射的布尔块编码和素域嵌入明确表述问题 5.1，分别断言两种模型对原语言和补语言的下界，并断言精确接受的最少状态数有限且可达到。",
+      "credit": "Chen、Kjos-Hanssen、Koswara、Richter 和 Stephan 在 arXiv:2510.07696v1 第 19 页提出问题 5.1。第 17 页定理 4.9 处理素数大小的字母表，第 18 页在证明前重述该定理，第 19 页定理 4.11 加入了输出条件。TrureTuring 的 LowAutomaticComplexityCircuitLowerBound.result 是这个目标的既有形式化解答。",
+      "motivation": "原题研究常深度、半无界扇入电路能否在任意有限字母表上识别精确非确定性自动复杂度较低的词。",
+      "statement": "设 $\\Sigma$ 是至少含两个字母的有限字母表。一个无 $\\varepsilon$ 转移、只有一个初始状态的非确定性有限自动机若接受 $w\\in\\Sigma^*$，并拒绝所有其他长度为 $|w|$ 的词，就称它恰好接受 $w$。它可以有多条接受 $w$ 的路径。记 $A_{Ne}(w)$ 为这类自动机的最少状态数。对满足 $0<q<\\tfrac12$ 的有理数 $q$，令\n$$L_q=\\{w\\in\\Sigma^*: A_{Ne}(w)<q|w|\\}.$$\n\n问题 5.1 问，能否用定义 4.4 的电路定义把定理 4.9 的两条下界推广到任意有限字母表。采用下列两种编码约定，待判定的命题是，对每个这样的 $\\Sigma$、$q$ 和所列的每个单射，两种模型都无法识别 $L_q$ 或 $\\Sigma^*\\setminus L_q$ 中的任一语言。\n\n- **布尔电路。** 对每个固定宽度 $t$ 和单射 $e\\colon\\Sigma\\hookrightarrow\\{0,1\\}^t$，用 $e(a)$ 的 $t$ 个比特作为字母 $a$ 的编码块。电路使用与门和异或门，允许正、负输入文字和布尔常量。\n- **素域电路。** 对每个素数 $p$ 和单射 $e\\colon\\Sigma\\hookrightarrow\\mathbb{F}_p$，每个字母占一个域坐标。电路使用 $\\mathbb{F}_p$ 上的乘法门和加法门，允许输入文字 $X_i$、$1-X_i$ 及域常量。电路输出非零时接受。\n\n识别电路族对每个词长选择一个有限电路，深度以及与门或乘法门的扇入有与词长无关的统一上界。异或门和加法门的扇入以及电路大小没有统一上界。每个电路须对该词长的所有已编码词正确判定其是否属于该语言。Lean 目标还断言，每个词的最少状态数都是有限且可达到的。",
+      "title": "任意有限字母表上低自动复杂度语言的电路下界（Chen 等，问题 5.1）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-041423-F50B-ChenEtAlArbitraryAlphabetCircuitLowerBounds",
+  "review_scope": {
+    "boundary_cases": "Length zero is included, the empty word is in the complement, and strict thresholds exclude equality and both rational endpoints. Impossible injections have a false antecedent.",
+    "correspondence": {
+      "conclusion": "The proposition gives finite attainment of the state minimum and excludes recognition of both the language and its complement in both models.",
+      "correspondence": "The target places the common depth and product fan-in bounds outside the length quantifier, and it chooses one circuit before ranging over all valid inputs.",
+      "definitions": "Definitions 1.1, 1.6 and 1.8 determine exact acceptance, the state minimum and the strict threshold. Definitions 4.4 and 4.5 specify the circuit models used in the two interpretations.",
+      "hypotheses": "A finite alphabet has at least two letters. The rational q lies strictly between zero and one half. Each permitted encoding is fixed and injective.",
+      "reviewer": "site-review-5spkoMUFQKPi-VF2yBFLBxFlUd6M0o06fGwlwlyUJ4k",
+      "scope": "The target gives the registered Boolean-block and prime-field interpretations. The paper attributes its restricted composite-alphabet result to the added conditions in Definition 4.10.",
+      "source_statement": "The frozen README states Question 5.1 from page 19, with the two nonrecognition conclusions of Theorem 4.9 on pages 17 and 18."
+    },
+    "dependencies": "Target.lean imports Mathlib. The frozen target defines exact acceptance and recognizability directly. The proof candidate cites the separately pinned TrureTuring result, whose imported infrastructure remains a topic CI dependency.",
+    "domains": "The target ranges over finite alphabet types, lists of letters, rational thresholds, natural widths and primes, and the specified finite field and Boolean block codomains.",
+    "nonvacuity": "Binary encoding is available at width one, and a four-letter alphabet has both a Boolean block encoding and an injection into a prime field. Constant words of sufficiently large length meet the threshold.",
+    "preparer": "site-publication-9d2fdbb6b9ae64d0dffa20c5f521ea725c2c3784",
+    "reviewer": "site-review-5spkoMUFQKPi-VF2yBFLBxFlUd6M0o06fGwlwlyUJ4k",
+    "source_sha256": "54639ee710a1c3c72e38668c26c348576b878ff274418156b85e5b9af3592fb8",
+    "target_digest": "eda1e05ca84e259bd925f1176e4eb18bb8125d80de5de33771f0f18d889474d0"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Joey Chen",
+      "Bjørn Kjos-Hanssen",
+      "Ivan Koswara",
+      "Linus Richter",
+      "Frank Stephan"
+    ],
+    "locator": "§5, Question 5.1, p. 19. Definition 4.4, p. 16, specifies the Boolean model. Theorem 4.9, p. 17, gives both prime-cardinality lower bounds.",
+    "path": "README.md",
+    "prior_credit": "Chen, Kjos-Hanssen, Koswara, Richter and Stephan prove both prime-cardinality lower bounds in Theorem 4.9 and a partial extension with extra output requirements in Theorem 4.11. The linked TrureTuring theorem settles the full target for every prime-field injection and fixed injective Boolean block encoding.",
+    "revision": "9d2fdbb6b9ae64d0dffa20c5f521ea725c2c3784",
+    "sha256": "54639ee710a1c3c72e38668c26c348576b878ff274418156b85e5b9af3592fb8"
+  },
+  "source_digest": "54639ee710a1c3c72e38668c26c348576b878ff274418156b85e5b9af3592fb8",
+  "sources": {
+    "README.md": {
+      "sha256": "54639ee710a1c3c72e38668c26c348576b878ff274418156b85e5b9af3592fb8"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/- Definitions adapted from TrureTuring (Apache-2.0).\n   ExactNFACircuitInfrastructure supplies the automaton and circuit models.\n   LowAutomaticComplexityCircuitLowerBound.claim fixes the scope of Question 5.1. -/\n\ndef ChenCircuitTarget.exactlyAccepts {Alphabet : Type} {k : ℕ} (M : NFA Alphabet (Fin k)) (w : List Alphabet) : Prop :=\n  w ∈ M.accepts ∧ ∀ y : List Alphabet, y.length = w.length → y ∈ M.accepts → y = w\n\ndef ChenCircuitTarget.realizesStateCount {Alphabet : Type} (w : List Alphabet) (k : ℕ) : Prop :=\n  ∃ M : NFA Alphabet (Fin k), ∃ initial : Fin k,\n    M.start = {initial} ∧ ChenCircuitTarget.exactlyAccepts M w\n\nnoncomputable def ChenCircuitTarget.A_Ne {Alphabet : Type} (w : List Alphabet) : ℕ∞ :=\n  sInf {v : ℕ∞ | ∃ k : ℕ, v = (k : ℕ∞) ∧ ChenCircuitTarget.realizesStateCount w k}\n\ndef ChenCircuitTarget.Lq {Alphabet : Type} (q : ℚ) : Set (List Alphabet) :=\n  {w | ∃ k : ℕ, ChenCircuitTarget.A_Ne w = (k : ℕ∞) ∧ (k : ℚ) < q * (w.length : ℚ)}\n\nstructure ChenCircuitTarget.Circuit (R : Type) (I : Type) where\n  nodes : ℕ\n  gate : Fin nodes → ((I × Bool) ⊕ (R ⊕ (List (Fin nodes) ⊕ List (Fin nodes))))\n  output : Fin nodes\n  level : Fin nodes → ℕ\n\ndef ChenCircuitTarget.bounded {R I : Type} (C : ChenCircuitTarget.Circuit R I) (h b : ℕ) : Prop :=\n  ∀ v : Fin C.nodes, C.level v ≤ h ∧\n    match C.gate v with\n    | .inl _ => True\n    | .inr (.inl _) => True\n    | .inr (.inr (.inl inputs)) => ∀ u ∈ inputs, C.level u < C.level v\n    | .inr (.inr (.inr inputs)) =>\n        inputs.length ≤ b ∧ ∀ u ∈ inputs, C.level u < C.level v\n\ndef ChenCircuitTarget.evalRounds {R I : Type} [CommRing R] (C : ChenCircuitTarget.Circuit R I) (x : I → R) :\n    ℕ → Fin C.nodes → R\n  | 0 => fun _ => 0\n  | t + 1 => fun v =>\n      match C.gate v with\n      | .inl (i, negative) => if negative then 1 - x i else x i\n      | .inr (.inl a) => a\n      | .inr (.inr (.inl inputs)) => (inputs.map (ChenCircuitTarget.evalRounds C x t)).sum\n      | .inr (.inr (.inr inputs)) => (inputs.map (ChenCircuitTarget.evalRounds C x t)).prod\n\ndef ChenCircuitTarget.evaluate {R I : Type} [CommRing R] (C : ChenCircuitTarget.Circuit R I) (x : I → R) : R :=\n  ChenCircuitTarget.evalRounds C x (C.nodes + 1) C.output\n\ndef ChenCircuitTarget.arithmeticRecognizable {Alphabet : Type} (p : ℕ) (e : Alphabet → ZMod p)\n    (L : Set (List Alphabet)) : Prop :=\n  ∃ h b : ℕ, ∀ n : ℕ, ∃ C : ChenCircuitTarget.Circuit (ZMod p) (Fin n),\n    ChenCircuitTarget.bounded C h b ∧ ∀ x : Fin n → Alphabet,\n      (List.ofFn x ∈ L ↔ ChenCircuitTarget.evaluate C (fun i => e (x i)) ≠ 0)\n\ndef ChenCircuitTarget.booleanRecognizable {Alphabet : Type} (t : ℕ) (e : Alphabet → Fin t → Bool)\n    (L : Set (List Alphabet)) : Prop :=\n  ∃ h b : ℕ, ∀ n : ℕ, ∃ C : ChenCircuitTarget.Circuit (ZMod 2) (Fin n × Fin t),\n    ChenCircuitTarget.bounded C h b ∧ ∀ x : Fin n → Alphabet,\n      (List.ofFn x ∈ L ↔\n        ChenCircuitTarget.evaluate C (fun i => if e (x i.1) i.2 then 1 else 0) ≠ 0)\n\ndef ChenCircuitTarget.complexityTotal (Alphabet : Type) : Prop :=\n  ∀ w : List Alphabet, ∃ k : ℕ, ChenCircuitTarget.realizesStateCount w k ∧ ChenCircuitTarget.A_Ne w = (k : ℕ∞)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (Alphabet : Type) (_ : Fintype Alphabet), 2 ≤ Fintype.card Alphabet →\n    ChenCircuitTarget.complexityTotal Alphabet ∧\n    ∀ q : ℚ, 0 < q → q < (1 : ℚ) / 2 →\n      (∀ (p : ℕ), p.Prime → ∀ e : Alphabet → ZMod p, Function.Injective e →\n        ¬ ChenCircuitTarget.arithmeticRecognizable p e (ChenCircuitTarget.Lq (Alphabet := Alphabet) q) ∧\n        ¬ ChenCircuitTarget.arithmeticRecognizable p e ((ChenCircuitTarget.Lq (Alphabet := Alphabet) q)ᶜ)) ∧\n      (∀ (t : ℕ) (e : Alphabet → Fin t → Bool), Function.Injective e →\n        ¬ ChenCircuitTarget.booleanRecognizable t e (ChenCircuitTarget.Lq (Alphabet := Alphabet) q) ∧\n        ¬ ChenCircuitTarget.booleanRecognizable t e ((ChenCircuitTarget.Lq (Alphabet := Alphabet) q)ᶜ))\n",
+    "state": "preparing",
+    "target_digest": "eda1e05ca84e259bd925f1176e4eb18bb8125d80de5de33771f0f18d889474d0"
+  },
+  "target_id": "proposition"
+}

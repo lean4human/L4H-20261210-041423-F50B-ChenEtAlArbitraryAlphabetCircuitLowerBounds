@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The cardinality premise includes the binary case and excludes empty and singleton alphabets.",
+      "clause": "finite-alphabet",
+      "conclusion": "Both the attained minimum and the circuit claims apply to every alphabet satisfying this premise.",
+      "definitions": "Fintype.card Alphabet counts the letters in the finite alphabet.",
+      "dependencies": "The target uses Mathlib Fintype and List. Section 1.1 on page 2 fixes the same alphabet domain.",
+      "hypotheses": "The implication 2 ≤ Fintype.card Alphabet encodes the lower bound on the alphabet size.",
+      "nonvacuity": "Bool meets the premise, and a finite type of size four provides a composite-size example.",
+      "quantifiers": "The outer universal binders range over a type and a finite enumeration of that type.",
+      "scope_and_credit": "Section 1.1 supplies the domain. The quantification over finite alphabets implements Question 5.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Other lengths are unrestricted by exactlyAccepts. The empty word is accepted when the initial state is accepting.",
+      "clause": "exact-acceptance",
+      "conclusion": "The conjunction accepts w and forces each same-length accepted word to equal w.",
+      "definitions": "Membership in M.accepts means existence of an accepting run. NFA steps consume letters and the start set is a singleton.",
+      "dependencies": "Mathlib NFA acceptance implements the word language. Definition 1.1 on page 2 supplies exact acceptance.",
+      "hypotheses": "The comparison with y is conditioned on y.length = w.length and y ∈ M.accepts.",
+      "nonvacuity": "A letter-by-letter path automaton accepts the specified word. The definition permits multiple paths accepting w.",
+      "quantifiers": "A witness includes an NFA and an initial state. Every accepted word of the same length is compared with w.",
+      "scope_and_credit": "The paper distinguishes exact acceptance from path uniqueness in Definitions 1.1 and 1.3. The singleton initial state makes the standard convention explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Fin 0 contains no initial state. A one-state accepting automaton suffices for the empty word.",
+      "clause": "state-minimum",
+      "conclusion": "The separate attainment conjunct makes the infimum equal to the least feasible natural state count.",
+      "definitions": "A_Ne is the infimum in the extended naturals of the coercions of precisely the feasible finite state counts.",
+      "dependencies": "The clause depends on realizesStateCount and the ordering on the extended naturals supplied by Mathlib.",
+      "hypotheses": "Feasibility requires the singleton start set and exact acceptance used by the preceding clause.",
+      "nonvacuity": "The finite set of positions in a word, with one additional endpoint, supplies a finite exact path witness.",
+      "quantifiers": "For each word, the state count ranges over all natural numbers with an exact witness on Fin k.",
+      "scope_and_credit": "Definition 1.6 on page 3 gives the minimum. Using an extended-natural infimum is the formal representation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word has threshold zero and cannot satisfy the strict test. The two endpoints for q are excluded.",
+      "clause": "strict-threshold",
+      "conclusion": "Membership is strict. The complement contains threshold equality and all larger attained values.",
+      "definitions": "Lq compares the attained natural state count coerced to the rationals against q times the number of letters.",
+      "dependencies": "The definition uses the exact state minimum and its attainment, rational coercions and the length of a list.",
+      "hypotheses": "The two hypotheses on q are strict. The witness k identifies the finite value A_Ne w for the comparison.",
+      "nonvacuity": "For each admissible q, a long enough constant word has complexity one and satisfies the strict inequality.",
+      "quantifiers": "The target quantifies every rational q satisfying 0 < q and q < 1/2 before the encoding branches.",
+      "scope_and_credit": "Definition 1.8 on page 3 defines the threshold. Page 1 states explicitly that q is rational.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At width zero the codomain supports no injection for alphabets of size at least two. Word length zero is allowed.",
+      "clause": "boolean-encoding",
+      "conclusion": "The evaluation is nonzero exactly on members of the language. A nonzero value in ZMod 2 is the bit one.",
+      "definitions": "Fin n × Fin t indexes the bit blocks. In ZMod 2, addition is XOR, multiplication is AND and 1 minus a bit negates it.",
+      "dependencies": "This branch depends on bounded, bare finite circuit evaluation and List.ofFn for length-indexed words.",
+      "hypotheses": "A fixed encoding e is assumed injective in the outer target. Circuit bounds are shared across word lengths.",
+      "nonvacuity": "An alphabet with two letters has a width-one injective encoding. Larger finite alphabets have sufficiently wide encodings.",
+      "quantifiers": "For each width and injective encoding, one circuit is chosen per word length and tested on every input of that length.",
+      "scope_and_credit": "Definition 4.4 on page 16 specifies the binary gates. Fixed injective blocks are the archived convention extending it.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A field with too few elements admits no eligible injection. An embedding need not exhaust the prime field.",
+      "clause": "prime-field-encoding",
+      "conclusion": "Circuit output is nonzero exactly on members. The same evaluation rule applies when L is the complement.",
+      "definitions": "ZMod p models the prime field under p.Prime. Each letter is encoded as one coordinate and negative literals evaluate as 1 minus the coordinate.",
+      "dependencies": "This branch uses bounded finite circuits, the ZMod ring operations and evaluation on the alphabet image.",
+      "hypotheses": "The outer branch assumes p.Prime and Function.Injective e. The correctness equivalence ranges over encoded alphabet words.",
+      "nonvacuity": "Every finite alphabet embeds in a sufficiently large prime field. With p equal to its prime size, an injection is onto.",
+      "quantifiers": "For each prime p and injection e, the same encoding is used at every length and one circuit is chosen before the input word.",
+      "scope_and_credit": "Definition 4.5 and Remark 2 give the field model. The fixed interpretation permits arbitrary injections and restricts correctness to their images.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At length zero constant gates are allowed. Empty sums and products supply the ring constants zero and one.",
+      "clause": "circuit-families",
+      "conclusion": "The family is nonuniform, and each chosen circuit must decide membership on the length-n encoded words.",
+      "definitions": "Strictly increasing levels along wires make the circuit acyclic. Only product input lists carry the fan-in bound.",
+      "dependencies": "The circuit structure, bounded and the two recognizability predicates express these constraints directly.",
+      "hypotheses": "Depth and multiplicative fan-in are bounded by the same h and b for the whole family. Additive fan-in and circuit size may vary without a model-imposed bound.",
+      "nonvacuity": "Constant one and zero circuits show that recognizable families are possible for the full and empty languages in either model.",
+      "quantifiers": "The witnesses h and b precede the universal length. Each length then has a finite circuit that works for all of its words.",
+      "scope_and_credit": "Definition 4.4 supplies the constant-depth and semi-unbounded gate model. Proposition 4.8 uses a shared arithmetic family.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Fin 0 yields the empty word. Unused field values and unused bit blocks are outside the correctness domain.",
+      "clause": "word-length-and-valid-inputs",
+      "conclusion": "In each model all valid encodings of the chosen length receive the correct membership decision.",
+      "definitions": "List.ofFn constructs the word of length n. Evaluators receive the coordinatewise images under the fixed e.",
+      "dependencies": "The correspondence uses Mathlib Fin, List.ofFn, the field encoding and the bit-valued block function.",
+      "hypotheses": "The encodings are selected in the outer branches. The recognition predicates impose correctness only for inputs arising from words.",
+      "nonvacuity": "When n is positive, a constant function from Fin n to an alphabet letter produces a valid encoded input.",
+      "quantifiers": "The natural length n ranges over all lengths, and x ranges over functions from Fin n to the alphabet.",
+      "scope_and_credit": "Definition 4.4 indexes circuits by length. Valid-input correctness and fixed encodings are the stated arbitrary-alphabet conventions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word is included and realizes its minimum with one start state that is also accepting.",
+      "clause": "attainment",
+      "conclusion": "Each word has a finite state minimum achieved by an exact NFA with a single starting state.",
+      "definitions": "complexityTotal supplies a realizer with k states and identifies its natural count with A_Ne w.",
+      "dependencies": "The statement uses realizesStateCount and A_Ne. The fixed TrureTuring claim includes the same totality obligation.",
+      "hypotheses": "It is a conclusion under the alphabet hypothesis. No extra premise on words, thresholds or encodings is introduced.",
+      "nonvacuity": "A finite chain that follows the word witnesses a feasible state count. Feasible natural counts have a least element.",
+      "quantifiers": "The attainment conjunct ranges over every word before the choice of the rational threshold.",
+      "scope_and_credit": "This conjunct formalizes the existence implicit in Definition 1.6. The cited TrureTuring result proves the conjunct explicitly.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At binary size the Boolean branch contains width one. For prime-size alphabets the arithmetic branch includes bijective field encodings.",
+      "clause": "four-nonrecognition-conclusions",
+      "conclusion": "Each branch negates recognition of Lq and separately negates recognition of its complement, answering the extension affirmatively if proved.",
+      "definitions": "The complement is the set complement on List Alphabet. The recognition predicates are those defined for the two circuit models.",
+      "dependencies": "The four negations use only the target definitions. The fixed upstream claim has the same outer quantifiers and all four conclusions.",
+      "hypotheses": "The target assumes finite alphabet size at least two, strictly admissible rational q, and injectivity in each encoding branch.",
+      "nonvacuity": "Finite alphabets of size four admit width-two and prime-field embeddings, so the target addresses cases beyond prime cardinality.",
+      "quantifiers": "After the alphabet and rational threshold, the target quantifies every eligible prime-field encoding and every eligible Boolean block encoding.",
+      "scope_and_credit": "Question 5.1 on page 19 asks for both Theorem 4.9 conclusions. Theorem 4.11 covers a more restricted composite-size model. The arbitrary-alphabet encoding conventions and their formal proof are credited to TrureTuring.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a4b46c3b97064d461661134643842ab4661aa58d6d090a9a184e68354d44d7f2",
+  "repository": "lean4human/L4H-20261210-041423-F50B-ChenEtAlArbitraryAlphabetCircuitLowerBounds",
+  "reviewer_operation": "site-review-5spkoMUFQKPi-VF2yBFLBxFlUd6M0o06fGwlwlyUJ4k",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The review anchors every mathematical obligation in the frozen English README and Target.lean, including the alphabet domain, exact word acceptance, the state minimum, its separate attainment obligation, the strict rational threshold, the two encodings, the shared circuit bounds, the valid-input domain, and all four nonrecognition conclusions. The accepted Chinese statement and assumptions were compared against the same target and the fixed paper. Question 5.1 is on page 19. Theorem 4.9 is stated on page 17 and restated before its proof on page 18. The two interpretations follow the archive’s stated conventions.",
+  "source_digest": "54639ee710a1c3c72e38668c26c348576b878ff274418156b85e5b9af3592fb8",
+  "target_id": "proposition"
+}

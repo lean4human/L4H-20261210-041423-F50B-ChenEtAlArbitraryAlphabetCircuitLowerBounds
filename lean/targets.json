@@ -24,6 +24,30 @@
           "value": "推广涵盖字母表大小为合数的情形。即使只要求电路在有效编码上正确，原语言及其补语言也都不能被这些电路识别。"
         }
       },
+      "review": {
+        "boundary_cases": "Length zero is included, the empty word is in the complement, and strict thresholds exclude equality and both rational endpoints. Impossible injections have a false antecedent.",
+        "correspondence": {
+          "conclusion": "The proposition gives finite attainment of the state minimum and excludes recognition of both the language and its complement in both models.",
+          "correspondence": "The target places the common depth and product fan-in bounds outside the length quantifier, and it chooses one circuit before ranging over all valid inputs.",
+          "definitions": "Definitions 1.1, 1.6 and 1.8 determine exact acceptance, the state minimum and the strict threshold. Definitions 4.4 and 4.5 specify the circuit models used in the two interpretations.",
+          "hypotheses": "A finite alphabet has at least two letters. The rational q lies strictly between zero and one half. Each permitted encoding is fixed and injective.",
+          "reviewer": "site-review-5spkoMUFQKPi-VF2yBFLBxFlUd6M0o06fGwlwlyUJ4k",
+          "scope": "The target gives the registered Boolean-block and prime-field interpretations. The paper attributes its restricted composite-alphabet result to the added conditions in Definition 4.10.",
+          "source_statement": "The frozen README states Question 5.1 from page 19, with the two nonrecognition conclusions of Theorem 4.9 on pages 17 and 18."
+        },
+        "dependencies": "Target.lean imports Mathlib. The frozen target defines exact acceptance and recognizability directly. The proof candidate cites the separately pinned TrureTuring result, whose imported infrastructure remains a topic CI dependency.",
+        "domains": "The target ranges over finite alphabet types, lists of letters, rational thresholds, natural widths and primes, and the specified finite field and Boolean block codomains.",
+        "evidence": {
+          "audit_sha256": "ef12b190a3b596ff739679b64d123c0c71b260b0975eef62aa7b6438a22e194e",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a4b46c3b97064d461661134643842ab4661aa58d6d090a9a184e68354d44d7f2"
+        },
+        "nonvacuity": "Binary encoding is available at width one, and a four-letter alphabet has both a Boolean block encoding and an injection into a prime field. Constant words of sufficiently large length meet the threshold.",
+        "preparer": "site-publication-9d2fdbb6b9ae64d0dffa20c5f521ea725c2c3784",
+        "reviewer": "site-review-5spkoMUFQKPi-VF2yBFLBxFlUd6M0o06fGwlwlyUJ4k",
+        "source_sha256": "54639ee710a1c3c72e38668c26c348576b878ff274418156b85e5b9af3592fb8",
+        "target_digest": "eda1e05ca84e259bd925f1176e4eb18bb8125d80de5de33771f0f18d889474d0"
+      },
       "source": {
         "authors": [
           "Joey Chen",
@@ -38,7 +62,7 @@
         "revision": "9d2fdbb6b9ae64d0dffa20c5f521ea725c2c3784",
         "sha256": "54639ee710a1c3c72e38668c26c348576b878ff274418156b85e5b9af3592fb8"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "eda1e05ca84e259bd925f1176e4eb18bb8125d80de5de33771f0f18d889474d0"
     }
   }
