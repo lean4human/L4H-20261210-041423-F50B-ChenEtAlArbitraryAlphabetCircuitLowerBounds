@@ -9,5 +9,37 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-041423-F50B-ChenEtAlArbitraryAlphabetCircuitLowerBounds",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $\\Sigma$ be a finite alphabet with at least two letters. An $\\varepsilon$-free nondeterministic finite automaton with a single initial state exactly accepts $w\\in\\Sigma^*$ if it accepts $w$ and rejects every other word of length $|w|$. It may have several accepting paths for $w$. Write $A_{Ne}(w)$ for the minimum number of states of such an automaton. For a rational $q$ with $0<q<\\tfrac12$, let\n$$L_q=\\{w\\in\\Sigma^*: A_{Ne}(w)<q|w|\\}.$$\n\nQuestion 5.1 asks whether both lower bounds of Theorem 4.9 extend to arbitrary finite alphabets using the circuit definition in Definition 4.4. With the two encoding conventions below, the proposition to decide is that neither $L_q$ nor $\\Sigma^*\\setminus L_q$ is recognized in either model, for every such $\\Sigma$, every such $q$ and every indicated injection.\n\n- **Boolean circuits.** For each fixed width $t$ and injection $e\\colon\\Sigma\\hookrightarrow\\{0,1\\}^t$, use the $t$ bits of $e(a)$ as the block for a letter $a$. The gates are AND and XOR, with positive and negative input literals and Boolean constants.\n- **Prime-field circuits.** For each prime $p$ and injection $e\\colon\\Sigma\\hookrightarrow\\mathbb{F}_p$, use one field coordinate per letter. The gates are multiplication and addition in $\\mathbb{F}_p$, with literals $X_i$ and $1-X_i$ and field constants. A nonzero output means acceptance.\n\nA recognizing family has a finite circuit for each word length, with depth and AND or multiplication fan-in bounded independently of length. XOR and addition fan-in and circuit size have no uniform bound. Each circuit must give the correct membership decision on every encoded word of its length. The Lean target also asserts that the state minimum is finite and attained for every word.",
+          "title": "Circuit lower bounds for low automatic complexity over arbitrary alphabets (Chen et al., Question 5.1)",
+          "value": "The extension covers composite alphabet sizes and excludes both membership and complement recognizers even when circuit correctness is required only on the encoded alphabet."
+        },
+        "zh": {
+          "statement": "设 $\\Sigma$ 是至少含两个字母的有限字母表。一个无 $\\varepsilon$ 转移、只有一个初始状态的非确定性有限自动机若接受 $w\\in\\Sigma^*$，并拒绝所有其他长度为 $|w|$ 的词，就称它恰好接受 $w$。它可以有多条接受 $w$ 的路径。记 $A_{Ne}(w)$ 为这类自动机的最少状态数。对满足 $0<q<\\tfrac12$ 的有理数 $q$，令\n$$L_q=\\{w\\in\\Sigma^*: A_{Ne}(w)<q|w|\\}.$$\n\n问题 5.1 问，能否用定义 4.4 的电路定义把定理 4.9 的两条下界推广到任意有限字母表。采用下列两种编码约定，待判定的命题是，对每个这样的 $\\Sigma$、$q$ 和所列的每个单射，两种模型都无法识别 $L_q$ 或 $\\Sigma^*\\setminus L_q$ 中的任一语言。\n\n- **布尔电路。** 对每个固定宽度 $t$ 和单射 $e\\colon\\Sigma\\hookrightarrow\\{0,1\\}^t$，用 $e(a)$ 的 $t$ 个比特作为字母 $a$ 的编码块。电路使用与门和异或门，允许正、负输入文字和布尔常量。\n- **素域电路。** 对每个素数 $p$ 和单射 $e\\colon\\Sigma\\hookrightarrow\\mathbb{F}_p$，每个字母占一个域坐标。电路使用 $\\mathbb{F}_p$ 上的乘法门和加法门，允许输入文字 $X_i$、$1-X_i$ 及域常量。电路输出非零时接受。\n\n识别电路族对每个词长选择一个有限电路，深度以及与门或乘法门的扇入有与词长无关的统一上界。异或门和加法门的扇入以及电路大小没有统一上界。每个电路须对该词长的所有已编码词正确判定其是否属于该语言。Lean 目标还断言，每个词的最少状态数都是有限且可达到的。",
+          "title": "任意有限字母表上低自动复杂度语言的电路下界（Chen 等，问题 5.1）",
+          "value": "推广涵盖字母表大小为合数的情形。即使只要求电路在有效编码上正确，原语言及其补语言也都不能被这些电路识别。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Joey Chen",
+          "Bjørn Kjos-Hanssen",
+          "Ivan Koswara",
+          "Linus Richter",
+          "Frank Stephan"
+        ],
+        "locator": "§5, Question 5.1, p. 19. Definition 4.4, p. 16, specifies the Boolean model. Theorem 4.9, p. 17, gives both prime-cardinality lower bounds.",
+        "path": "README.md",
+        "prior_credit": "Chen, Kjos-Hanssen, Koswara, Richter and Stephan prove both prime-cardinality lower bounds in Theorem 4.9 and a partial extension with extra output requirements in Theorem 4.11. The linked TrureTuring theorem settles the full target for every prime-field injection and fixed injective Boolean block encoding.",
+        "revision": "9d2fdbb6b9ae64d0dffa20c5f521ea725c2c3784",
+        "sha256": "54639ee710a1c3c72e38668c26c348576b878ff274418156b85e5b9af3592fb8"
+      },
+      "state": "preparing",
+      "target_digest": "eda1e05ca84e259bd925f1176e4eb18bb8125d80de5de33771f0f18d889474d0"
+    }
+  }
 }
